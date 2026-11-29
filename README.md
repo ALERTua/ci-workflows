@@ -17,6 +17,8 @@ pre-commit run --all-files
 
 The workflow joins the tailnet with the GitHub OIDC token through Tailscale workload identity federation. No repository needs a secret. Pull requests from forks get no OIDC token, so they always build on the GitHub-hosted runner. Pull requests of Dependabot, and runs of `pull_request_target` and `workflow_run`, do not join the tailnet either.
 
+To set up the same builder on your own server for another GitHub account, follow [Builder setup](docs/builder-setup.md).
+
 ### Image tags
 
 | Event | Push | Tags |
