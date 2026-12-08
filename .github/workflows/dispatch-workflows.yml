@@ -1,0 +1,54 @@
+name: Dispatch workflows
+
+# Starts workflows of the caller repository with workflow_dispatch.
+# A push with the GITHUB_TOKEN, for example the merge of dependabot-merge.yml, starts no workflow,
+# but a workflow_dispatch event of the same token does.
+#
+# Caller, after dependabot-merge.yml:
+#   jobs:
+#     dependabot-dispatch:
+#       needs: dependabot-merge
+#       if: needs.dependabot-merge.outputs.merged == 'true'
+#       uses: ALERTua/ci-workflows/.github/workflows/dispatch-workflows.yml@v4.3.0
+#       permissions:
+#         actions: write
+#       with:
+#         workflows: docker-image.yml
+
+on:
+  workflow_call:
+    inputs:
+      workflows:
+        description: Space-separated file names of the workflows to start. Each one needs the workflow_dispatch trigger.
+        type: string
+        required: true
+      ref:
+        description: The branch or tag to run the workflows on. Empty means the default branch.
+        type: string
+        default: ""
+
+permissions: {}
+
+jobs:
+  dispatch:
+    name: Start the workflows
+    runs-on: ubuntu-latest
+    permissions:
+      actions: write # start of a workflow with workflow_dispatch
+    steps:
+      - name: Start the workflows
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          WORKFLOWS: ${{ inputs.workflows }}
+          REF: ${{ inputs.ref || github.event.repository.default_branch }}
+        run: |
+          read -r -a workflows <<< "$WORKFLOWS"
+          if [ "${#workflows[@]}" -eq 0 ]; then
+            echo "::error::the input workflows is empty"
+            exit 1
+          fi
+          for workflow in "${workflows[@]}"; do
+            echo "Start $workflow on $REF"
+            gh workflow run "$workflow" --ref "$REF"
+          done

@@ -164,7 +164,7 @@ jobs:
   dependabot-merge:
     needs: checks
     if: github.event.pull_request.user.login == 'dependabot[bot]'
-    uses: ALERTua/ci-workflows/.github/workflows/dependabot-merge.yml@v4.1.0
+    uses: ALERTua/ci-workflows/.github/workflows/dependabot-merge.yml@v4.3.0
     permissions:
       contents: write
       pull-requests: write
@@ -175,4 +175,31 @@ jobs:
 | `update-types` | `version-update:semver-patch version-update:semver-minor` | Space-separated update types to merge, as the `update-type` output of `dependabot/fetch-metadata` |
 | `merge-method` | `squash` | `merge`, `squash` or `rebase` |
 
-The merge uses the `GITHUB_TOKEN` of the run. GitHub starts no workflow for a push that this token makes, so the push of the merge to the default branch runs no CI and no Release Drafter. The next push of a person runs them again.
+The merge uses the `GITHUB_TOKEN` of the run. GitHub starts no workflow for a push that this token makes, so the push of the merge to the default branch runs no CI and no Release Drafter. The next push of a person runs them again. To run a workflow after the merge, for example the Docker build of the default branch, use `dispatch-workflows.yml` below.
+
+| Output | Meaning |
+|---|---|
+| `merged` | `true` when the run merged the pull request. Empty when the update type stays for a person. |
+
+## dispatch-workflows
+
+`dispatch-workflows.yml` starts workflows of the caller repository with `workflow_dispatch`. GitHub starts a `workflow_dispatch` run also for the `GITHUB_TOKEN`, so this workflow brings back the runs that the merge of `dependabot-merge.yml` does not start. Each started workflow needs the `workflow_dispatch` trigger.
+
+```yaml
+jobs:
+  dependabot-merge:
+    # as above
+  dependabot-dispatch:
+    needs: dependabot-merge
+    if: needs.dependabot-merge.outputs.merged == 'true'
+    uses: ALERTua/ci-workflows/.github/workflows/dispatch-workflows.yml@v4.3.0
+    permissions:
+      actions: write
+    with:
+      workflows: docker-image.yml
+```
+
+| Input | Default | Meaning |
+|---|---|---|
+| `workflows` | none, required | Space-separated file names of the workflows to start |
+| `ref` | the default branch | The branch or tag to run the workflows on |
