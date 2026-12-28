@@ -26,3 +26,4 @@ jobs:
       pull-requests: read # the drafter reads the merged pull requests and their labels
     with:
       dry-run: true
+      from: v4.0.0 # this repository has tags but no releases, and without a base the draft lists no changes

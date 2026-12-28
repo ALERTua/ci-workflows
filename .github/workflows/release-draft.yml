@@ -25,6 +25,10 @@ on:
         description: Write the draft only to the log of the run
         type: boolean
         default: false
+      from:
+        description: Tag, branch or commit to compare with. Empty means the last published release.
+        type: string
+        default: ""
 
 jobs:
   draft: # zizmor: ignore[excessive-permissions] the job takes the permissions of the caller, so a dry run needs no write token
@@ -35,3 +39,4 @@ jobs:
         uses: release-drafter/release-drafter@219950ee989b0cc9e6515de35a006bb6686309b7 # v8.0.0
         with:
           dry-run: ${{ inputs.dry-run }}
+          from: ${{ inputs.from }}

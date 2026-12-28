@@ -227,6 +227,7 @@ jobs:
 | Input | Default | Meaning |
 |---|---|---|
 | `dry-run` | `false` | Write the draft only to the log of the run |
+| `from` | the last published release | Tag, branch or commit to compare with |
 
 The caller also needs the file `.github/release-drafter.yml`. It extends the [shared configuration](.github/release-drafter.yml) and holds only the keys that differ. A key of the caller replaces the shared key:
 
