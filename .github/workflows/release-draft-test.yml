@@ -1,0 +1,29 @@
+name: Release draft test
+
+# Runs release-draft.yml of the pull request without a write.
+# A new version of Release Drafter that refuses the shared configuration fails here, before it reaches the callers.
+
+on:
+  workflow_dispatch:
+  pull_request:
+    paths:
+      - .github/release-drafter.yml
+      - .github/workflows/release-draft.yml
+      - .github/workflows/release-draft-test.yml
+
+permissions: {}
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  dry-run:
+    name: Dry run
+    uses: $/.github/workflows/release-draft.yml
+    permissions:
+      contents: read # the drafter reads the configuration, the commits and the releases
+      pull-requests: read # the drafter reads the merged pull requests and their labels
+    with:
+      dry-run: true
+      from: v4.0.0 # this repository has tags but no releases, and without a base the draft lists no changes

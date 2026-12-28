@@ -1,0 +1,33 @@
+# The shared configuration of Release Drafter: https://github.com/release-drafter/release-drafter
+# A repository takes it with "_extends: ci-workflows:release-drafter.yml" and replaces a key by its own value.
+# The callers read this file from the default branch, so a change works in all of them at once, without a new tag.
+name-template: '$NEXT_PATCH_VERSION'
+tag-template: '$NEXT_PATCH_VERSION'
+
+change-template: '- $CHANGE_TITLE $CHANGE_AUTHORS ($CHANGE_REFERENCE)'
+change-title-escapes: '\<*_&' # You can add # and @ to disable mentions, and add ` to disable code blocks.
+
+# "header" and "footer" of the caller come directly before and after this text
+template: |
+
+  ## ⚠️ Breaking Changes
+  - Breaking 1: Description of breaking change 1.
+
+  ## What's changed
+  $CHANGES
+
+  ### New Features ⚡
+  - Feature 1: Description of feature 1.
+
+  ### Enhancements 🔥
+  - Enhancement 1: Description of Enhancement 1.
+
+  ### Fixes 🔧
+  - Fix 1: Description of bug fix 1.
+
+  ### Maintenance ⚙️
+  - This
+  - That
+
+  ### Other Changes
+  - Other change 1: Description of other change 1.
