@@ -15,6 +15,9 @@ repos:
     rev: v1.7.12
     hooks:
       - id: actionlint
+        # actionlint 1.7.12 rejects the same-repository form "$/.github/workflows/..." that GitHub recommends:
+        # https://github.com/rhysd/actionlint/issues/711
+        args: [-ignore, 'is not following the format "owner/repo/path/to/workflow.yml@ref"']
 
   # Workflow security audit: https://docs.zizmor.sh
   # The auditor persona also reports the findings of low confidence, for shared workflows that run in other repositories.

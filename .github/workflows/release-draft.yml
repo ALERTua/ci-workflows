@@ -1,0 +1,37 @@
+name: Release draft
+
+# Writes an unpublished draft of the next release from the merged pull requests of the caller.
+# The configuration is .github/release-drafter.yml of the caller, which extends the shared one of this repository.
+#
+# Caller:
+#   on:
+#     push:
+#       branches: [main]
+#     workflow_dispatch:
+#   jobs:
+#     release-draft:
+#       uses: ALERTua/ci-workflows/.github/workflows/release-draft.yml@v4.4.0
+#       permissions:
+#         contents: write
+#         pull-requests: read
+#
+# Caller, .github/release-drafter.yml:
+#   _extends: ci-workflows:release-drafter.yml
+
+on:
+  workflow_call:
+    inputs:
+      dry-run:
+        description: Write the draft only to the log of the run
+        type: boolean
+        default: false
+
+jobs:
+  draft: # zizmor: ignore[excessive-permissions] the job takes the permissions of the caller, so a dry run needs no write token
+    name: Update the release draft
+    runs-on: ubuntu-latest
+    steps:
+      - name: Update the release draft
+        uses: release-drafter/release-drafter@219950ee989b0cc9e6515de35a006bb6686309b7 # v8.0.0
+        with:
+          dry-run: ${{ inputs.dry-run }}

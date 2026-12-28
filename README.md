@@ -203,3 +203,51 @@ jobs:
 |---|---|---|
 | `workflows` | none, required | Space-separated file names of the workflows to start |
 | `ref` | the default branch | The branch or tag to run the workflows on |
+
+## release-draft
+
+`release-draft.yml` runs [Release Drafter](https://github.com/release-drafter/release-drafter). It writes an unpublished draft of the next release from the merged pull requests of the caller. The caller keeps its triggers:
+
+```yaml
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions: {}
+
+jobs:
+  release-draft:
+    uses: ALERTua/ci-workflows/.github/workflows/release-draft.yml@v4.4.0
+    permissions:
+      contents: write
+      pull-requests: read
+```
+
+| Input | Default | Meaning |
+|---|---|---|
+| `dry-run` | `false` | Write the draft only to the log of the run |
+
+The caller also needs the file `.github/release-drafter.yml`. It extends the [shared configuration](.github/release-drafter.yml) and holds only the keys that differ. A key of the caller replaces the shared key:
+
+```yaml
+_extends: ci-workflows:release-drafter.yml
+
+name-template: 'v$NEXT_PATCH_VERSION'
+tag-template: 'v$NEXT_PATCH_VERSION'
+
+header: |
+  ![](/images/icon.png)
+footer: |
+
+  A text after the list of changes.
+```
+
+`header` and `footer` join the shared text without a separator, so start `footer` with an empty line.
+
+The two parts reach the callers in different ways:
+
+- The workflow, with the version of Release Drafter, comes with a new tag of this repository. Dependabot of the caller proposes the update.
+- The shared configuration comes from the default branch. A change of it works in all callers at their next run, also in a caller with an old tag. Before you merge such a change, make sure that the older version of Release Drafter accepts it too.
+
+`release-draft-test.yml` makes a dry run for each pull request that changes the workflow or the shared configuration. It fails when a new version of Release Drafter refuses the shared configuration. It does not test the keys that a caller adds.
